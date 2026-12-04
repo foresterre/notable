@@ -7,7 +7,7 @@ fn check_tags_violations() {
     let changelog = notable::parse(DUPLICATE).unwrap();
 
     assert_eq!(
-        check(&changelog, &LINTS),
+        check(&changelog, &LINTS, &Config::default()),
         [Diagnostic {
             lint: "duplicate-version",
             violation: Violation::DuplicateVersion {
@@ -23,5 +23,5 @@ fn check_tags_violations() {
 fn empty() {
     let changelog = notable::parse(DUPLICATE).unwrap();
 
-    assert_eq!(check(&changelog, &[]), []);
+    assert_eq!(check(&changelog, &[], &Config::default()), []);
 }

@@ -3,7 +3,8 @@ use std::path::PathBuf;
 
 use clap::Args;
 use clap::builder::PossibleValuesParser;
-use notable_lint::LINTS;
+use notable::ChangeKind;
+use notable_lint::{Config, LINTS};
 
 use super::{Command, read_changelog};
 use crate::error::Error;
@@ -33,6 +34,16 @@ pub struct LintOpts {
         help = "Don't run these lints"
     )]
     pub disable: Vec<String>,
+
+    #[arg(
+        long,
+        env = "NOTABLE_LINT_CHANGE_KINDS",
+        value_name = "KINDS",
+        value_delimiter = ',',
+        default_values_t = ChangeKind::KEEP_A_CHANGELOG,
+        help = "The accepted change kinds"
+    )]
+    pub change_kinds: Vec<ChangeKind>,
 }
 
 impl LintOpts {
@@ -57,7 +68,13 @@ impl Command for Lint {
             .into_iter()
             .filter(|lint| opts.selects(lint.name()))
             .collect();
-        let diagnostics = notable_lint::check(&changelog, &lints);
+        let diagnostics = notable_lint::check(
+            &changelog,
+            &lints,
+            &Config {
+                kinds: opts.change_kinds,
+            },
+        );
 
         if !diagnostics.is_empty() {
             return Err(Error::Lints {

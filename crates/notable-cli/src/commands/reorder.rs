@@ -17,7 +17,7 @@ pub struct ReorderOpts {
         long,
         value_name = "KINDS",
         value_delimiter = ',',
-        default_values_t = ChangeKind::STANDARD,
+        default_values_t = ChangeKind::KEEP_A_CHANGELOG,
         help = "The order of the sections, kinds which aren't listed go last"
     )]
     pub order: Vec<ChangeKind>,

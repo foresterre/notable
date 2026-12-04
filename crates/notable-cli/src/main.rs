@@ -84,6 +84,21 @@ mod tests {
             panic!("expected the lint command");
         };
         assert_eq!(opts.path, Path::new("CHANGELOG.md"));
+        assert_eq!(opts.change_kinds, ChangeKind::KEEP_A_CHANGELOG);
+    }
+
+    #[test]
+    fn lint_change_kinds() {
+        let cli = Cli::try_parse_from(["notable", "lint", "--change-kinds", "Added,Maintenance"])
+            .unwrap();
+
+        let Subcommands::Lint(opts) = cli.command else {
+            panic!("expected the lint command");
+        };
+        assert_eq!(
+            opts.change_kinds,
+            [ChangeKind::Added, ChangeKind::Custom("Maintenance".into())]
+        );
     }
 
     #[test]
@@ -139,7 +154,7 @@ mod tests {
             panic!("expected the reorder command");
         };
         assert_eq!(opts.path, Path::new("CHANGELOG.md"));
-        assert_eq!(opts.order, ChangeKind::STANDARD);
+        assert_eq!(opts.order, ChangeKind::KEEP_A_CHANGELOG);
         assert!(!opts.write);
     }
 

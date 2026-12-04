@@ -12,8 +12,9 @@
 
 ### Changed
 
-* ⚠️ Breaking change: Renamed `ChangeKind::ALL` to `ChangeKind::STANDARD`
+* ⚠️ Breaking change: Renamed `ChangeKind::ALL` to `ChangeKind::KEEP_A_CHANGELOG`
 * ⚠️ Breaking change: `Release` now has a `line` field
+* ⚠️ Breaking change: `Section` now has a `line` field
 * ⚠️ Breaking change: `ChangeKind` is no longer `Copy`, since it can now hold a custom name
 * ⚠️ Breaking change: `ChangeKind::as_str` now takes `&self`
 * ⚠️ Breaking change: Parsing a `ChangeKind` now only fails for an empty name, with `EmptyChangeKind`

@@ -270,7 +270,7 @@ impl<'a> Builder<'a> {
 
         let kind = name
             .parse::<ChangeKind>()
-            .map_err(|EmptyChangeKind| SectionError::MissingName { line })?;
+            .map_err(|_| SectionError::MissingName { line })?;
 
         if sections
             .iter()
@@ -281,6 +281,7 @@ impl<'a> Builder<'a> {
 
         sections.push(Section {
             kind,
+            line,
             entries: Vec::new(),
         });
         if let Some(spans) = self.section_spans.last_mut() {
