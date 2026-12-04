@@ -87,6 +87,51 @@ mod tests {
     }
 
     #[test]
+    fn lint_only() {
+        let cli = Cli::try_parse_from(["notable", "lint", "--only", "duplicate-version"]).unwrap();
+
+        let Subcommands::Lint(opts) = cli.command else {
+            panic!("expected the lint command");
+        };
+        assert_eq!(opts.only, ["duplicate-version"]);
+        assert!(opts.disable.is_empty());
+    }
+
+    #[test]
+    fn lint_disable() {
+        let cli =
+            Cli::try_parse_from(["notable", "lint", "--disable", "duplicate-version"]).unwrap();
+
+        let Subcommands::Lint(opts) = cli.command else {
+            panic!("expected the lint command");
+        };
+        assert!(opts.only.is_empty());
+        assert_eq!(opts.disable, ["duplicate-version"]);
+    }
+
+    #[test]
+    fn lint_only_conflicts_with_disable() {
+        assert!(
+            Cli::try_parse_from([
+                "notable",
+                "lint",
+                "--only",
+                "duplicate-version",
+                "--disable",
+                "duplicate-version",
+            ])
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn lint_rejects_an_unknown_lint() {
+        for flag in ["--only", "--disable"] {
+            assert!(Cli::try_parse_from(["notable", "lint", flag, "nope"]).is_err());
+        }
+    }
+
+    #[test]
     fn reorder_defaults() {
         let cli = Cli::try_parse_from(["notable", "reorder"]).unwrap();
 

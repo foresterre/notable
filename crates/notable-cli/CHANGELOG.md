@@ -14,3 +14,6 @@
 * `notable merge-conflicts --diff` prints the suggestions as a diff, which can be applied with `git apply`
 * `notable merge-conflicts --interactive` asks for each conflict whether to apply its resolution
 * Changelog sections may use custom change kinds, like `### Performance`
+* Added `notable lint` lint which checks for duplicate versions (`duplicate-version`)
+* Added `notable lint --only` and `notable lint --disable` flags to select lints to run
+* Added `NOTABLE_LINT_ONLY` and `NOTABLE_LINT_DISABLE` environment variables

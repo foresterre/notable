@@ -243,6 +243,7 @@ impl<'a> Builder<'a> {
 
         self.releases.push(Release {
             version: parts.version.to_string(),
+            line,
             date,
             yanked: parts.yanked,
             link,

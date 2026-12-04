@@ -108,6 +108,7 @@ fn parses_keep_a_changelog() {
         vec![
             Release {
                 version: "1.1.1".to_string(),
+                line: 20,
                 date: date("2023-03-05"),
                 yanked: false,
                 link: Some(
@@ -138,6 +139,7 @@ fn parses_keep_a_changelog() {
             },
             Release {
                 version: "0.0.1".to_string(),
+                line: 37,
                 date: date("2014-05-31"),
                 yanked: true,
                 link: Some(
