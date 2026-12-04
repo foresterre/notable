@@ -39,6 +39,7 @@ pub struct Unreleased {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Release {
     pub version: String,
+    pub line: usize,
     pub date: Option<Date>,
     pub yanked: bool,
     pub link: Option<String>,

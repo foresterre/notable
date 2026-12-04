@@ -1,3 +1,4 @@
+use std::fmt;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -5,40 +6,45 @@ use notable_merge::UnresolvableConflict;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("couldn't read `{}`", path.display())]
+    #[error("failed to read `{}`", path.display())]
     Read {
         path: PathBuf,
         #[source]
         source: io::Error,
     },
-    #[error("couldn't write `{}`", path.display())]
+    #[error("failed to write `{}`", path.display())]
     Write {
         path: PathBuf,
         #[source]
         source: io::Error,
     },
-    #[error("couldn't write to stdout")]
+    #[error("failed to write stdout")]
     Stdout(#[source] io::Error),
-    #[error("couldn't read from stdin")]
+    #[error("failed to read stdin")]
     Stdin(#[source] io::Error),
-    #[error("`{}` isn't a valid changelog", path.display())]
+    #[error("invalid changelog `{}`", path.display())]
     Parse {
         path: PathBuf,
         #[source]
         source: notable::ParseError,
     },
-    #[error("couldn't find the merge conflicts in `{}`", path.display())]
+    #[error("lint violations in `{}`{}", path.display(), list(diagnostics))]
+    Lints {
+        path: PathBuf,
+        diagnostics: Vec<notable_lint::Diagnostic>,
+    },
+    #[error("invalid merge conflict markers in `{}`", path.display())]
     Conflicts {
         path: PathBuf,
         #[source]
         source: notable_merge::ConflictMarkerError,
     },
-    #[error("couldn't resolve the merge conflicts in `{}`{}", path.display(), list(conflicts))]
+    #[error("unresolvable merge conflicts in `{}`{}", path.display(), list(conflicts))]
     Unresolved {
         path: PathBuf,
         conflicts: Vec<UnresolvableConflict>,
     },
-    #[error("resolving the merge conflicts in `{}` doesn't result in a valid changelog", path.display())]
+    #[error("invalid changelog after resolving merge conflicts in `{}`", path.display())]
     InvalidResolution {
         path: PathBuf,
         #[source]
@@ -55,9 +61,6 @@ impl Error {
     }
 }
 
-fn list(conflicts: &[UnresolvableConflict]) -> String {
-    conflicts
-        .iter()
-        .map(|conflict| format!("\n  - {conflict}"))
-        .collect()
+fn list(items: &[impl fmt::Display]) -> String {
+    items.iter().map(|item| format!("\n  - {item}")).collect()
 }

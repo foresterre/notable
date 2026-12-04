@@ -311,6 +311,7 @@ dependencies = [
  "assert_fs",
  "clap",
  "notable",
+ "notable-lint",
  "notable-merge",
  "thiserror",
  "yare",
@@ -321,6 +322,15 @@ name = "notable-core"
 version = "0.1.0"
 dependencies = [
  "jiff",
+ "thiserror",
+ "yare",
+]
+
+[[package]]
+name = "notable-lint"
+version = "0.1.0"
+dependencies = [
+ "notable",
  "thiserror",
  "yare",
 ]
