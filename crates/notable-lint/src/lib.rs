@@ -2,9 +2,11 @@ use std::fmt;
 
 use notable::Changelog;
 
-pub use lints::DuplicateVersion;
+pub use config::Config;
+pub use lints::{DuplicateVersion, UnknownChangeKind};
 pub use violation::Violation;
 
+mod config;
 mod lints;
 mod violation;
 
@@ -14,10 +16,10 @@ mod tests;
 pub trait Lint: Sync {
     fn name(&self) -> &'static str;
 
-    fn check(&self, changelog: &Changelog) -> Vec<Violation>;
+    fn check(&self, changelog: &Changelog, config: &Config) -> Vec<Violation>;
 }
 
-pub static LINTS: [&dyn Lint; 1] = [&DuplicateVersion];
+pub static LINTS: [&dyn Lint; 2] = [&DuplicateVersion, &UnknownChangeKind];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
@@ -31,11 +33,11 @@ impl fmt::Display for Diagnostic {
     }
 }
 
-pub fn check(changelog: &Changelog, lints: &[&dyn Lint]) -> Vec<Diagnostic> {
+pub fn check(changelog: &Changelog, lints: &[&dyn Lint], config: &Config) -> Vec<Diagnostic> {
     let mut diagnostics: Vec<Diagnostic> = lints
         .iter()
         .flat_map(|lint| {
-            lint.check(changelog)
+            lint.check(changelog, config)
                 .into_iter()
                 .map(|violation| Diagnostic {
                     lint: lint.name(),

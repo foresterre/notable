@@ -1,3 +1,5 @@
+use notable::ChangeKind;
+
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Violation {
     #[error(
@@ -8,12 +10,15 @@ pub enum Violation {
         line: usize,
         first: usize,
     },
+    #[error("expected an accepted change kind, found `{kind}` at line {line}")]
+    UnknownChangeKind { kind: ChangeKind, line: usize },
 }
 
 impl Violation {
     pub fn line(&self) -> usize {
         match self {
-            Violation::DuplicateVersion { line, .. } => *line,
+            Violation::DuplicateVersion { line, .. }
+            | Violation::UnknownChangeKind { line, .. } => *line,
         }
     }
 }

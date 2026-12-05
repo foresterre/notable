@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use notable::Changelog;
 
-use crate::{Lint, Violation};
+use crate::{Config, Lint, Violation};
 
 pub struct DuplicateVersion;
 
@@ -11,7 +11,7 @@ impl Lint for DuplicateVersion {
         "duplicate-version"
     }
 
-    fn check(&self, changelog: &Changelog) -> Vec<Violation> {
+    fn check(&self, changelog: &Changelog, _config: &Config) -> Vec<Violation> {
         let mut first_lines = HashMap::new();
 
         changelog
@@ -37,7 +37,7 @@ mod tests {
     use super::*;
 
     fn check(input: &str) -> Vec<Violation> {
-        DuplicateVersion.check(&notable::parse(input).unwrap())
+        DuplicateVersion.check(&notable::parse(input).unwrap(), &Config::default())
     }
 
     #[test]

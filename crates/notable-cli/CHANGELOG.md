@@ -17,3 +17,5 @@
 * Added `notable lint` lint which checks for duplicate versions (`duplicate-version`)
 * Added `notable lint --only` and `notable lint --disable` flags to select lints to run
 * Added `NOTABLE_LINT_ONLY` and `NOTABLE_LINT_DISABLE` environment variables
+* Added `notable lint` lint which checks for unknown change kinds (`unknown-change-kind`)
+* Added `notable lint --change-kinds` flag and `NOTABLE_LINT_CHANGE_KINDS` environment variable to set the accepted change kinds

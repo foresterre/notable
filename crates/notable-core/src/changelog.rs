@@ -49,6 +49,7 @@ pub struct Release {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Section {
     pub kind: ChangeKind,
+    pub line: usize,
     pub entries: Vec<Entry>,
 }
 
@@ -69,7 +70,7 @@ pub enum ChangeKind {
 }
 
 impl ChangeKind {
-    pub const STANDARD: [ChangeKind; 6] = [
+    pub const KEEP_A_CHANGELOG: [ChangeKind; 6] = [
         ChangeKind::Added,
         ChangeKind::Changed,
         ChangeKind::Deprecated,
@@ -112,7 +113,7 @@ impl FromStr for ChangeKind {
             return Err(EmptyChangeKind);
         }
 
-        let kind = ChangeKind::STANDARD
+        let kind = ChangeKind::KEEP_A_CHANGELOG
             .into_iter()
             .find(|kind| kind.as_str().eq_ignore_ascii_case(name))
             .unwrap_or_else(|| ChangeKind::Custom(Cow::Owned(name.to_string())));

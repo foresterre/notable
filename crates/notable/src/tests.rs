@@ -88,6 +88,7 @@ fn parses_keep_a_changelog() {
             sections: vec![
                 Section {
                     kind: ChangeKind::Added,
+                    line: 11,
                     entries: entries(&[
                         "v1.1 Brazilian Portuguese translation.",
                         "v1.1 German Translation",
@@ -95,6 +96,7 @@ fn parses_keep_a_changelog() {
                 },
                 Section {
                     kind: ChangeKind::Changed,
+                    line: 16,
                     entries: entries(&[
                         "Use frontmatter title & description in each language version template",
                     ]),
@@ -118,6 +120,7 @@ fn parses_keep_a_changelog() {
                 sections: vec![
                     Section {
                         kind: ChangeKind::Added,
+                        line: 22,
                         entries: entries(&[
                             "Arabic translation (#444).",
                             "v1.1 French translation.\n  With a second line.",
@@ -125,12 +128,14 @@ fn parses_keep_a_changelog() {
                     },
                     Section {
                         kind: ChangeKind::Fixed,
+                        line: 28,
                         entries: entries(&[
                             "Improve French translation (#377).\n  - Including a nested list.",
                         ]),
                     },
                     Section {
                         kind: ChangeKind::Removed,
+                        line: 33,
                         entries: entries(&[
                             "Trademark sign previously shown after the project description.",
                         ]),
@@ -148,6 +153,7 @@ fn parses_keep_a_changelog() {
                 ),
                 sections: vec![Section {
                     kind: ChangeKind::Security,
+                    line: 39,
                     entries: entries(&["Initial release."]),
                 }],
             },
@@ -501,18 +507,34 @@ fn custom_sections() {
         vec![
             Section {
                 kind: ChangeKind::Added,
+                line: 5,
                 entries: entries(&["a"]),
             },
             Section {
                 kind: ChangeKind::Custom("Performance".into()),
+                line: 9,
                 entries: entries(&["b"]),
             },
             Section {
                 kind: ChangeKind::Custom("Breaking changes".into()),
+                line: 13,
                 entries: entries(&["c"]),
             },
         ]
     );
+}
+
+fn section_orders(changelog: &Changelog) -> Vec<Vec<(&str, Vec<&str>)>> {
+    let unreleased = changelog
+        .unreleased
+        .iter()
+        .map(|unreleased| section_order(&unreleased.sections));
+    let releases = changelog
+        .releases
+        .iter()
+        .map(|release| section_order(&release.sections));
+
+    unreleased.chain(releases).collect()
 }
 
 fn section_order(sections: &[Section]) -> Vec<(&str, Vec<&str>)> {
@@ -767,15 +789,18 @@ Some description.
 [#2]: https://example.com/issues/2
 ";
 
-    let output = reorder_sections(input, &ChangeKind::STANDARD).unwrap();
+    let output = reorder_sections(input, &ChangeKind::KEEP_A_CHANGELOG).unwrap();
     assert_eq!(output, expected);
 
     let mut changelog = parse(input).unwrap();
-    changelog.reorder_sections(&ChangeKind::STANDARD);
-    assert_eq!(parse(&output).unwrap(), changelog);
+    changelog.reorder_sections(&ChangeKind::KEEP_A_CHANGELOG);
+    assert_eq!(
+        section_orders(&parse(&output).unwrap()),
+        section_orders(&changelog)
+    );
 
     assert_eq!(
-        reorder_sections(&output, &ChangeKind::STANDARD).unwrap(),
+        reorder_sections(&output, &ChangeKind::KEEP_A_CHANGELOG).unwrap(),
         output
     );
 }
@@ -788,7 +813,7 @@ Some description.
 )]
 fn reorder_sections_without_changes(input: &str) {
     assert_eq!(
-        reorder_sections(input, &ChangeKind::STANDARD).unwrap(),
+        reorder_sections(input, &ChangeKind::KEEP_A_CHANGELOG).unwrap(),
         input
     );
 }
@@ -797,7 +822,7 @@ fn reorder_sections_without_changes(input: &str) {
 fn reorder_sections_without_trailing_newline() {
     let output = reorder_sections(
         "# Changelog\n\n## [1.0.0]\n\n### Fixed\n\n- b\n\n### Added\n\n- a",
-        &ChangeKind::STANDARD,
+        &ChangeKind::KEEP_A_CHANGELOG,
     )
     .unwrap();
 
@@ -810,7 +835,7 @@ fn reorder_sections_without_trailing_newline() {
 #[test]
 fn reorder_sections_reports_parse_errors() {
     assert!(matches!(
-        reorder_sections("## [1.0.0]\n", &ChangeKind::STANDARD),
+        reorder_sections("## [1.0.0]\n", &ChangeKind::KEEP_A_CHANGELOG),
         Err(ParseError::Title(TitleError::Expected { line: 1, .. }))
     ));
 }
